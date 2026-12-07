@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数字人生成预算与能力测试 · 任务汇报</title>
+<style>
+  :root{
+    --paper:#f5f2ec; --card:#fffdf8; --ink:#1b1916; --muted:#6d675d;
+    --line:#e3ddd1; --soft:#efe9dd; --accent:#b4452b;
+    --fj:#2c6a55; --xb:#2e5c8a; --cj:#b4452b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;letter-spacing:.01em}
+  h1,h2,h3,.serif{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-weight:600;letter-spacing:.02em}
+
+  .shell{display:grid;grid-template-columns:212px minmax(0,1fr);max-width:1360px;margin:0 auto}
+  .toc{position:sticky;top:0;align-self:start;height:100vh;padding:44px 0 40px 28px;
+       display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line)}
+  .toc .tt{font-size:10.5px;letter-spacing:.18em;color:#a09889;margin:0 0 14px 12px}
+  .toc a{display:block;text-decoration:none;color:var(--muted);font-size:13px;line-height:1.5;
+         padding:8px 12px;border-radius:8px;border-left:2px solid transparent;transition:.15s}
+  .toc a .i{font-family:"Songti SC",Georgia,serif;font-size:11px;color:#b8ae9c;margin-right:7px}
+  .toc a:hover{background:#faf6ec;color:var(--ink)}
+  .toc a.on{background:#fbf3e6;color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  .toc a.on .i{color:var(--accent)}
+  .toc .foot{margin-top:auto;padding:14px 12px 0;border-top:1px dashed var(--line);font-size:10.5px;color:#a89a80;line-height:1.7}
+
+  .wrap{padding:0 34px 80px 40px;min-width:0}
+
+  header{padding:52px 0 26px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12px;letter-spacing:.18em;color:var(--accent);margin-bottom:14px}
+  h1{font-size:38px;line-height:1.2;margin:0 0 14px}
+  .meta{font-size:12.5px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+  .meta span::before{content:"·";margin-right:7px;color:var(--line)}
+  .meta span:first-child::before{content:none}
+
+  section{margin-top:54px;scroll-margin-top:24px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:11px}
+  .sec-head h2{font-size:23px;margin:0}
+  .sec-head .no{font-family:"Songti SC",Georgia,serif;color:var(--accent);font-size:13px;letter-spacing:.1em}
+  .sec-head .note{margin-left:auto;font-size:12.5px;color:var(--muted)}
+
+  /* 流程图 */
+  .flows{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px 18px}
+  .flow h3{font-size:15px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+  .flow h3 .tag{font-size:10.5px;padding:1px 7px;border-radius:4px;background:#f1ebdd;color:#7a6f5c;font-weight:400}
+  .flow.new h3 .tag{background:#f6e3dc;color:#8c3f2b}
+  .flow .sub{font-size:12px;color:var(--muted);margin:0 0 18px}
+
+  .fd{display:flex;flex-direction:column;align-items:center}
+  .fn{border:1px solid #ddd3c2;background:#fdfbf5;border-radius:9px;padding:9px 14px;
+      font-size:12.8px;line-height:1.5;text-align:center;max-width:100%}
+  .fn small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .fn.key{background:#fdf1ec;border-color:#e2b9a8;font-weight:600}
+  .fn.key small{font-weight:400}
+  .fn.clone{background:#f3f7f4;border-color:#bfd4c8;font-weight:600}
+  .fn.clone small{font-weight:400}
+  .ar{color:#c9b79a;font-size:15px;line-height:1;margin:5px 0}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+  .split .fn{height:100%}
+  .loop{width:100%;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);
+        font-size:11.5px;color:#8a7355;line-height:1.7}
+  .loop b{color:#a8442f}
+
+  /* 差异 */
+  .diff{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .dcard{background:#fbf8f1;border:1px solid var(--soft);border-radius:10px;padding:14px 16px}
+  .dcard .k{font-size:11px;letter-spacing:.1em;color:#a09889;margin-bottom:6px}
+  .dcard .v{font-size:13.5px;line-height:1.65}
+  .dcard .v b{color:var(--accent)}
+
+  /* 计价器 */
+  .calc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-top:16px}
+  .calc .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .ctrl label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .ctrl .big{font-family:"Songti SC",Georgia,serif;font-size:28px;line-height:1.2}
+  .ctrl .big small{font-size:13px;color:var(--muted);font-family:-apple-system,sans-serif;margin-left:5px}
+  input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
+  select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;
+         font:inherit;font-size:13px;color:var(--ink)}
+  .scale{display:flex;justify-content:space-between;font-size:11px;color:#a09889}
+  .out{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+  .out .o{text-align:left}
+  .out .o .k{font-size:11px;letter-spacing:.08em;color:var(--muted)}
+  .out .o .v{font-family:"Songti SC",Georgia,serif;font-size:24px;line-height:1.3;margin-top:2px}
+  .out .o .v small{font-size:12px;color:var(--muted);font-family:-apple-system,sans-serif;margin-left:3px}
+  .out .o.down .v{color:var(--fj)}
+  .out .o .s{font-size:11px;color:#a09889;margin-top:1px}
+  .calc .hint{margin-top:14px;font-size:11.5px;color:#a09889;line-height:1.7}
+
+  /* 通用表 */
+  .tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{background:#faf6ec;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
+  tbody td{padding:11px 12px;border-bottom:1px solid var(--soft);vertical-align:top;line-height:1.6}
+  tbody tr:last-child td{border-bottom:0}
+  tbody td:first-child{white-space:nowrap;font-weight:600}
+  tfoot td{padding:10px 12px;background:#fdfbf5;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .tbd{color:#a89a80;font-style:italic}
+  .ok{color:var(--fj);font-weight:600}
+  .no{color:#a8442f;font-weight:600}
+  .warn{color:#9a6b1f}
+  .mono{font-variant-numeric:tabular-nums}
+
+  /* 实账核对块 */
+  .calib{background:#fff7ec;border:1px solid #e8cfa8;border-left:4px solid var(--accent);border-radius:11px;padding:16px 20px}
+  .calib .t{font-size:11.5px;letter-spacing:.12em;color:var(--accent);font-weight:600;margin-bottom:10px}
+  .calib .row{display:flex;flex-wrap:wrap;gap:26px;margin:0 0 10px}
+  .calib .k{display:block;font-size:11px;color:#8a7355;margin-bottom:2px}
+  .calib .v{font-family:"Songti SC",Georgia,serif;font-size:18px;line-height:1.3}
+  .calib p{margin:0;font-size:12.5px;color:#5d574c;line-height:1.8}
+
+  /* 视频矩阵 */
+  .vmatrix{display:grid;grid-template-columns:76px repeat(4,1fr);gap:10px;background:var(--card);
+           border:1px solid var(--line);border-radius:14px;padding:16px}
+  .vh{font-size:11.5px;color:var(--muted);text-align:center;padding-bottom:4px}
+  .vn{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#403c36}
+  .vc{border:1px solid var(--soft);border-radius:9px;overflow:hidden;background:#1a1a1a}
+  .vc video{display:block;width:100%;height:236px;object-fit:contain;background:#111}
+  .vc .vt{display:block;background:#fdfbf5;color:var(--muted);font-size:10.5px;padding:5px 7px;text-align:center;letter-spacing:.02em}
+  .vc.empty{background:#fdfbf5;border-style:dashed;border-color:#d8cdb8}
+  .vc.empty .ph{height:236px;display:flex;align-items:center;justify-content:center;color:#b8ae9c;font-size:12px}
+  .vc.empty .vt{background:transparent;border-top:1px dashed #e5ddcc}
+
+  /* 视频位 */
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .slot{border:1.5px dashed #d8cdb8;border-radius:12px;background:#fdfbf5;min-height:168px;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+  .slot .side{font-size:10.5px;letter-spacing:.1em;color:#b8ae9c;margin-bottom:8px}
+  .slot .h{font-size:13.5px;font-weight:600;color:#5d574c;margin-bottom:4px}
+  .slot .d{font-size:11.5px;color:#a09889;line-height:1.6}
+  .slot.src{border-color:#c9ab7a;background:#fffaf0}
+
+  /* 结论 */
+  .concl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ccard{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:11px;padding:20px 22px}
+  .ccard .k{font-size:11px;letter-spacing:.14em;color:#a09889}
+  .ccard .big{font-family:"Songti SC",Georgia,serif;font-size:34px;line-height:1.2;color:var(--accent);margin:6px 0 4px}
+  .ccard .big small{font-size:14px;color:var(--muted);font-family:-apple-system,sans-serif;margin-left:6px}
+  .ccard p{margin:8px 0 0;font-size:13px;color:#4a453d;line-height:1.75}
+  .ccard.q{border-left-color:var(--muted)}
+  .ccard.q .big{color:#6d675d}
+
+  .gap{background:#fffaf0;border:1px solid #e8d7b8;border-radius:14px;padding:20px 24px;margin-top:16px}
+  .gap ol{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:2}
+  .gap .hint{font-size:12px;color:#8a7355;margin-top:12px}
+
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:#8b8477;line-height:1.8}
+
+  @media (max-width:1000px){
+    .shell{grid-template-columns:1fr}
+    .toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);
+         padding:18px 20px;flex-direction:row;flex-wrap:wrap;gap:6px;align-items:center}
+    .toc .tt,.toc .foot{display:none}
+    .toc a{padding:5px 10px;border-left:0;border-radius:20px;font-size:12px;background:#faf6ec}
+    .wrap{padding:0 20px 60px}
+    .flows,.diff,.slots,.concl,.calc .row{grid-template-columns:1fr}
+    .out{grid-template-columns:1fr 1fr}
+    h1{font-size:29px}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <nav class="toc" id="toc">
+    <div class="tt">目录</div>
+    <a href="#s1" class="on"><span class="i">01</span>流程与成本</a>
+    <a href="#s2"><span class="i">02</span>能力差异实测</a>
+    <a href="#s3"><span class="i">03</span>功能价值对比</a>
+    <a href="#s4"><span class="i">04</span>结论</a>
+    <div class="foot">兑吧- IP运营<br>P1 · 2026-12-07</div>
+  </nav>
+
+  <div class="wrap">
+
+  <header>
+    <div class="eyebrow">TASK REPORT · 兑吧- IP运营</div>
+    <h1>数字人生成：新旧模式与平台选型</h1>
+    <div class="meta">
+      <span>P1</span>
+      <span>截止 2026-12-06</span>
+      <span>数据截至 2026-12-07</span>
+      <span>计价单位：1 分钟成片</span>
+    </div>
+  </header>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="no">01</span><h2>新旧生成模式的流程与成本预估</h2><span class="note">按 1 分钟成片计价</span></div>
+
+    <div class="flows">
+      <div class="flow">
+        <h3>旧模式 <span class="tag">每条都跑模型</span></h3>
+        <p class="sub">照片进去，视频出来，国外模型跑满全程</p>
+        <div class="fd">
+          <div class="fn">用户提供：照片 + 2 段声音<small>照片做形象，声音做音色</small></div>
+          <div class="ar">↓</div>
+          <div class="split">
+            <div class="fn">GPT 生成场景口播形象照</div>
+            <div class="fn">千问：声音克隆<small>得到 IP 音色</small></div>
+          </div>
+          <div class="ar">↓</div>
+          <div class="fn key">照片 → 视频（国外模型）<small>千问音频驱动口型 · 全程最大成本项</small></div>
+          <div class="ar">↓</div>
+          <div class="fn">剪辑成片</div>
+        </div>
+        <div class="loop"><b>↺ 不满意的回流</b>：图生视频后不满意 → 重新生成视频，<b>成本再叠一次</b>；<br><b>↺ 换形象</b>：部分 IP 几条片子后必须换形象 → 回图生视频重跑。</div>
+      </div>
+
+      <div class="flow new">
+        <h3>新模式 <span class="tag">底片一次性</span></h3>
+        <p class="sub">国外模型只跑一条「基准片」，其余靠平台克隆</p>
+        <div class="fd">
+          <div class="fn">用户提供：照片 + 2 段声音</div>
+          <div class="ar">↓</div>
+          <div class="split">
+            <div class="fn">GPT 生成场景口播形象照</div>
+            <div class="fn">平台：声音克隆<small>不再走千问</small></div>
+          </div>
+          <div class="ar">↓</div>
+          <div class="fn key">照片 → 视频（国外模型）<small>生成一条基准片 · 一次性</small></div>
+          <div class="ar">↓</div>
+          <div class="fn clone">上传平台：视频克隆<small>基于基准片反复克隆，每条只付平台价</small></div>
+          <div class="ar">↓</div>
+          <div class="fn">剪辑成片</div>
+        </div>
+        <div class="loop"><b>↺ 不满意的回流</b>：仍要回图生视频重跑，<b>与旧模式同价</b>；<br><b>↺ 换形象</b>：同样在图生视频这步重跑，<b>两种模式都逃不掉</b>。</div>
+      </div>
+    </div>
+
+    <div class="diff">
+      <div class="dcard"><div class="k">差异一 · 国外模型</div><div class="v">从「每条都跑」变成<b>「只跑一条基准片」</b>，这是省钱的全部来源。</div></div>
+      <div class="dcard"><div class="k">差异二 · 声音</div><div class="v">千问 TTS → <b>平台声音克隆</b>，少一道外部工序。</div></div>
+      <div class="dcard"><div class="k">差异三 · 换场景</div><div class="v">克隆不能换场景，只能<b>回 GPT 重出场景照</b>。新旧都有，<b>价格无差别</b>。</div></div>
+    </div>
+
+    <!-- 计价器 -->
+    <div class="calc">
+      <div class="ctrl">
+        <label>模型档位（国外 · 60 秒成本）</label>
+        <select id="model">
+          <option value="34.56" selected>Fabric 1.0 · 480p — ¥34.56/分钟</option>
+          <option value="64.80">Fabric 1.0 · 720p — ¥64.80/分钟</option>
+          <option value="12.96">InfiniteTalk · 480p — ¥12.96/分钟</option>
+          <option value="25.92">InfiniteTalk · 720p — ¥25.92/分钟</option>
+        </select>
+        <div class="hint" style="margin-top:8px">你们现在用的是 Fabric 1.0 和 InfiniteTalk。<b>实测：现有两条成片都是 480×864，确认跑的是 480p 档。</b>基准片分辨率就是成片上限，克隆出来的 1080P 只是放大，要清晰得改用 720p 档。</div>
+      </div>
+
+      <div class="ctrl" style="margin-top:18px">
+        <label>基准片可复用条数（到期必须换形象重跑）</label>
+        <select id="life">
+          <option value="18" selected>男 · 约 18 条 / 条底片</option>
+          <option value="9">女 · 约 9 条 / 条底片</option>
+        </select>
+      </div>
+
+      <div class="ctrl" style="margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)">
+        <label>月产条数（1 分钟/条）</label>
+        <div class="big"><span id="nOut">50</span><small>条 / 月 = <span id="mOut">50</span> 分钟</small></div>
+        <input type="range" id="n" min="10" max="500" step="10" value="50">
+        <div class="scale"><span>10</span><span>100</span><span>250</span><span>500</span></div>
+      </div>
+
+      <div class="out">
+        <div class="o"><div class="k">旧模式 · 月成本</div><div class="v" id="oldM">—</div></div>
+        <div class="o down"><div class="k">焦点 · 月成本</div><div class="v" id="fjM">—</div><div class="s">克隆 ¥5.31/分 · 零充实测</div></div>
+        <div class="o down"><div class="k">蝉境 · 月成本</div><div class="v" id="cjM">—</div><div class="s">克隆 ¥2.00/分</div></div>
+        <div class="o down"><div class="k">小冰 · 月成本</div><div class="v" id="xbM">—</div><div class="s">克隆 ¥3.48/分</div></div>
+      </div>
+      <div class="hint" id="formula">—</div>
+      <div class="hint" style="border-top:1px dashed var(--line);padding-top:10px;margin-top:10px">
+        声音未计入：千问 1.4 元/万字，按实测语速 273–339 字/分钟折算约 <b>¥0.04/分钟</b>，月产 50 条约 ¥2——相对视频成本可忽略，故未并入上方数字。
+      </div>
+    </div>
+
+    <div class="tbl" style="margin-top:16px">
+      <table>
+        <thead><tr><th style="width:132px">月产条数</th><th>旧模式</th><th>焦点</th><th>蝉境</th><th>小冰</th><th>最省 vs 旧</th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr><td colspan="6">口径：1 分钟/条；旧模式每条都跑一次国外模型；新模式 = 每 18 条（男）/ 9 条（女）换一次基准片 + 每条克隆费。不含声音、不含换场景重跑。</td></tr></tfoot>
+            </table>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="no">02</span><h2>模型与平台的能力差异实测</h2><span class="note">原片 × 焦点已到位 · 小冰/蝉境待生成</span></div>
+
+    <div class="vmatrix">
+      <div class="vh"></div>
+      <div class="vh">原视频 · 国外模型</div>
+      <div class="vh">焦点克隆</div>
+      <div class="vh">小冰克隆</div>
+      <div class="vh">蝉境克隆</div>
+
+      <div class="vn">李国菲</div>
+      <div class="vc"><video src="media/李国菲.mp4#t=0.5" controls preload="metadata" playsinline></video><span class="vt">480×864 · 63.2 秒</span></div>
+      <div class="vc"><video src="media/李国菲-焦点克隆.mp4#t=0.5" controls preload="metadata" playsinline></video><span class="vt">480×864 · 21.9 秒</span></div>
+      <div class="vc empty"><div class="ph">待生成</div><span class="vt">—</span></div>
+      <div class="vc"><video src="media/李国菲-蝉境克隆.mp4#t=0.5" controls preload="metadata" playsinline></video><span class="vt">480×864 · 20.4 秒</span></div>
+
+      <div class="vn">王洪青</div>
+      <div class="vc"><video src="media/王洪青.mp4#t=0.5" controls preload="metadata" playsinline></video><span class="vt">480×864 · 66.7 秒</span></div>
+      <div class="vc"><video src="media/王洪青-焦点克隆.mp4#t=0.5" controls preload="metadata" playsinline></video><span class="vt">480×864 · 26.1 秒</span></div>
+      <div class="vc empty"><div class="ph">待生成</div><span class="vt">—</span></div>
+      <div class="vc"><video src="media/王洪青-蝉境克隆.mp4#t=0.5" controls preload="metadata" playsinline></video><span class="vt">480×864 · 23.9 秒</span></div>
+    </div>
+
+
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="no">03</span><h2>各数字人平台功能价值对比</h2><span class="note">含国外模型与千问</span></div>
+
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:128px">对比项</th>
+            <th>Fabric 1.0</th>
+            <th>InfiniteTalk</th>
+            <th>千问</th>
+            <th>焦点</th>
+            <th>小冰</th>
+            <th>蝉境</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>视频 1 分钟费用</td>
+            <td><b>¥34.56</b> / 480p<br>¥64.80 / 720p</td>
+            <td><b>¥12.96</b> / 480p<br>¥25.92 / 720p</td>
+            <td>—</td>
+            <td><b>¥5.31</b> / 分（零充）<br><span style="color:var(--muted)">囤 2000 包可到 ¥1.86</span></td>
+            <td><b>¥3.48</b></td>
+            <td><b>¥2.00</b>–2.34</td>
+          </tr>
+          <tr>
+            <td>生成声音费用</td>
+            <td>—</td>
+            <td>—</td>
+            <td class="ok">1.4 元/万字<br><span style="color:var(--muted)">≈ ¥0.04 / 分钟</span></td>
+            <td class="ok">含在视频内</td>
+            <td>含在视频内<br><span style="color:var(--muted)">单独 TTS 12 钻/分</span></td>
+            <td class="ok">含在视频内</td>
+          </tr>
+          <tr>
+            <td>声音克隆</td>
+            <td>不支持</td>
+            <td>不支持</td>
+            <td class="ok">支持<br><span style="color:var(--muted)">克隆免费</span></td>
+            <td class="ok">免费</td>
+            <td class="ok">有</td>
+            <td class="ok">10 次/月</td>
+          </tr>
+          <tr>
+            <td>是否支持 API</td>
+            <td class="ok">是（Replicate / fal.ai）</td>
+            <td class="ok">是（WaveSpeed）</td>
+            <td class="ok">是</td>
+            <td class="no">否</td>
+            <td class="ok">是</td>
+            <td class="ok">是</td>
+          </tr>
+          <tr>
+            <td>换形象成本</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td class="ok">0 元（免费）</td>
+            <td>播报形象 <b>限时免费</b><br>交互形象 <b>12000 钻</b>（≈¥696）</td>
+            <td>80 豆 / 次<br><span style="color:var(--muted)">≈ ¥3.1（API 实测）</span></td>
+          </tr>
+          <tr>
+            <td>水印</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td class="ok">无</td>
+            <td class="no">有</td>
+            <td class="ok">无</td>
+          </tr>
+          <tr>
+            <td>分辨率</td>
+            <td>1080P</td>
+            <td>1080P</td>
+            <td>—</td>
+            <td>1080P</td>
+            <td>1080P</td>
+            <td>1080P</td>
+          </tr>
+          <tr>
+            <td>并发 / 批量</td>
+            <td>按次调用</td>
+            <td>按次调用</td>
+            <td>—</td>
+            <td>手动</td>
+            <td>按订阅</td>
+            <td>1 / 5 / 10 路</td>
+          </tr>
+          <tr>
+            <td>购买方式</td>
+            <td>按秒计费<br>（Replicate / fal.ai）</td>
+            <td>按秒计费<br>（WaveSpeed）</td>
+            <td>按量</td>
+            <td>积分包<br>¥50 起</td>
+            <td>钻石包<br>1 万钻 ¥580</td>
+            <td>月费<br>¥78 / ¥666</td>
+          </tr>
+          <tr>
+            <td>余额有效期</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td class="tbd">待确认</td>
+            <td class="warn">1 年</td>
+            <td class="warn">31 天清零</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="7">国外模型按 $×7.2 折算，取价格表 60 秒档；其余为 12-03～12-07 实测或官方价目。<b>分辨率指平台能力</b>——本轮测试素材是 480×864（480p 档产物），所以成片也是 480p；喂 1080P 素材才能出 1080P。</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="no">04</span><h2>结论</h2><span class="note">按底片寿命轮换计算</span></div>
+
+    <div class="concl">
+      <div class="ccard">
+        <div class="k">成本 · 月产 50 条（1 分钟/条 · 男）</div>
+        <div class="big">−88<small>%</small></div>
+        <p>旧模式：50 条 × ¥34.56 = <b>¥1,728</b>。<br>
+           新模式（蝉境）：3 条基准片 ¥103.68 + 50 条克隆 ¥100 = <b>¥203.68</b>。<br>
+           同样条件下焦点零充要 ¥369（¥5.31/分），小冰 ¥278。<b>蝉境这轮最省。</b></p>
+      </div>
+      <div class="ccard q">
+        <div class="k">质量 · 实测</div>
+        <div class="big">≈ 原片</div>
+        <p>画面基本做到<b>跟原片一致</b>，只有<b>嘴巴那块会稍模糊</b>——克隆重绘的就是这一块。<br>
+           另一个坑：原片里如果有 <b>OK、耶这类指向性手势</b>，会被原样带进克隆片，换文案也改不掉。</p>
+      </div>
+    </div>
+
+    <div class="gap">
+      <ol>
+        <li><b>省钱成立，但被「底片寿命」卡住</b>：一条基准片男约 18 条、女约 9 条，到期必须重跑国外模型。寿命越短，降幅越接近「平台价 ÷ 模型价」的下限（约 94%），实际落在 82%–89%。</li>
+        <li><b>克隆没有创作能力</b>：它本质是对原视频的复制——底片里穿什么衣服、有什么动作、在什么场景，克隆出来就是什么，<b>无法额外拓展</b>。</li>
+        <li><b>所以不适合动态场景</b>：探店、访谈、播客这类需要走动、换角度、跟人互动的片子，克隆做不了；它只适合固定机位、坐姿、单人口播。</li>
+        <li><b>成本还差一块</b>：换场景重跑。声音已核——千问 1.4 元/万字 ≈ ¥0.04/分钟，占比不到 1%。</li>
+      </ol>
+      <div class="hint">下一步：补齐 02 段的四条样片与千问报价，我把 01 与 04 的数字重算一遍。</div>
+    </div>
+  </section>
+
+  <footer>
+    <b>数据来源。</b>国外模型单价取自你提供的价格表（60 秒档，汇率 7.2）；平台单价来自实测：蝉境 17 笔消耗明细、小冰 5.88 秒测试、焦点 12-07 两笔克隆扣费（17 积分/秒）。<br>
+    <b>声音口径。</b>千问克隆免费、合成 1.4 元/万字，按实测语速 273–339 字/分钟 ≈ ¥0.04/分钟；占比不足 1%，未并入上方成本。<b>未计入。</b>换场景重跑、形象定制一次性费用。<b>底片寿命</b>按你提供的经验值：男 18 条 / 女 9 条。<br>
+    <b>性质。</b>成本为预估模型，非结算数据；标 <span class="tbd">待填</span> 的格子是缺口，不是零。
+  </footer>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function onScroll(){
+    var y=window.scrollY+140, idx=0;
+    secs.forEach(function(s,i){ if(s && s.offsetTop<=y) idx=i; });
+    links.forEach(function(a,i){ a.classList.toggle('on', i===idx); });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+
+  var mEl=document.getElementById('model'), lEl=document.getElementById('life'),
+      nEl=document.getElementById('n'),
+      nOut=document.getElementById('nOut'), mOut=document.getElementById('mOut'),
+      oldM=document.getElementById('oldM'), formula=document.getElementById('formula'),
+      rows=document.getElementById('rows');
+
+  var PLAT=[
+    {id:'fjM', name:'焦点', p:5.31},
+    {id:'cjM', name:'蝉境', p:2.00},
+    {id:'xbM', name:'小冰', p:3.48}
+  ];
+
+  function yuan(v){
+    if(v>=100000) return '¥'+(v/10000).toFixed(1)+'万';
+    return '¥'+Math.round(v).toLocaleString('zh-CN');
+  }
+
+  function render(){
+    var n=+nEl.value, m=+mEl.value, life=+lEl.value;
+    var packs=Math.ceil(n/life);          // 这个月要跑几条基准片
+    nOut.textContent=n;
+    mOut.textContent=n;                 // 1 分钟/条 → 分钟数等于条数
+
+    var oldC=n*m;
+    oldM.textContent=yuan(oldC);
+
+    var best=null;
+    PLAT.forEach(function(pt){
+      var c=packs*m+n*pt.p;
+      document.getElementById(pt.id).textContent=yuan(c);
+      if(best===null || c<best.c) best={c:c, name:pt.name};
+    });
+
+    formula.textContent='旧 = '+n+' 条 × '+m.toFixed(2)+' = '+yuan(oldC)+
+      '；新模式 = '+packs+' 条基准片（每 '+life+' 条换一次）× '+m.toFixed(2)+' + '+n+' 条 × 平台单价。'+
+      '当前最省的是 '+best.name+'，'+yuan(best.c)+'。';
+
+    rows.innerHTML=[10,50,100,500].map(function(k){
+      var o=k*m, kp=Math.ceil(k/life);
+      var cells=PLAT.map(function(pt){ return kp*m+k*pt.p; });
+      var mn=Math.min.apply(null,cells);
+      var cut=(1-mn/o)*100;
+      return '<tr><td>'+k+' 条</td><td class="mono">'+yuan(o)+'</td>'+
+        cells.map(function(c){return '<td class="mono">'+yuan(c)+'</td>';}).join('')+
+        '<td class="ok">−'+cut.toFixed(1)+'%</td></tr>';
+    }).join('');
+  }
+  [mEl,lEl,nEl].forEach(function(el){ el.addEventListener('input',render); el.addEventListener('change',render); });
+  render();
+})();
+</script>
+</body>
+</html>
